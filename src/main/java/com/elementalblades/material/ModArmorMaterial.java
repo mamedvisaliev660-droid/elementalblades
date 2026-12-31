@@ -8,10 +8,11 @@ import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.SoundEvents;
 
-public enum ModArmorMaterial implements IArmorMaterial {
-    SLAYER;
+import java.util.Locale;
 
-    // Порядок: ботинки, поножи, нагрудник, шлем
+public enum ModArmorMaterial implements IArmorMaterial {
+    SLAYER, TANJIRO, ZENITSU, NEZUKO, MITSURI;
+
     private static final int[] DURABILITY = {429, 495, 528, 363};
     private static final int[] DEFENSE = {3, 6, 7, 3};
 
@@ -42,7 +43,7 @@ public enum ModArmorMaterial implements IArmorMaterial {
 
     @Override
     public String getName() {
-        return ElementalBlades.MOD_ID + ":slayer";
+        return ElementalBlades.MOD_ID + ":" + name().toLowerCase(Locale.ROOT);
     }
 
     @Override
