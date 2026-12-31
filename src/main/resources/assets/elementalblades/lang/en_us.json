@@ -1,0 +1,12 @@
+{
+  "itemGroup.elementalblades": "Elemental Blades",
+  "item.elementalblades.water_katana": "Water Katana",
+  "item.elementalblades.water_katana.desc": "Right-click: dash and whirlpool",
+  "item.elementalblades.flame_katana": "Flame Katana",
+  "item.elementalblades.flame_katana.desc": "Right-click: flaming crescent",
+  "item.elementalblades.slayer_helmet": "Slayer Helmet",
+  "item.elementalblades.slayer_chestplate": "Slayer Chestplate",
+  "item.elementalblades.slayer_leggings": "Slayer Leggings",
+  "item.elementalblades.slayer_boots": "Slayer Boots",
+  "tooltip.elementalblades.slayer_set": "Full set: Speed I and Jump Boost I"
+}
