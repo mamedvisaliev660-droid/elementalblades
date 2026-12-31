@@ -1,0 +1,162 @@
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+tasks.register('generateTextures') {
+    def outDir = file("$buildDir/generated-textures/assets/elementalblades/textures")
+    inputs.file(file('textures.gradle'))
+    outputs.dir(outDir)
+
+    doLast {
+        System.setProperty('java.awt.headless', 'true')
+        def itemDir = new File(outDir, 'item')
+        def armorDir = new File(outDir, 'models/armor')
+        itemDir.mkdirs()
+        armorDir.mkdirs()
+
+        def argb = { int rgb -> (0xFF000000L | rgb) as int }
+        def image = { int w, int h -> new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB) }
+        def put = { BufferedImage img, int x, int y, int rgb ->
+            if (x >= 0 && y >= 0 && x < img.width && y < img.height) img.setRGB(x, y, argb(rgb))
+        }
+        def rect = { BufferedImage img, int x, int y, int w, int h, int rgb ->
+            for (int i = x; i < x + w; i++) {
+                for (int j = y; j < y + h; j++) put(img, i, j, rgb)
+            }
+        }
+        def outline = { BufferedImage img, int rgb ->
+            def points = []
+            for (int x = 0; x < img.width; x++) {
+                for (int y = 0; y < img.height; y++) {
+                    if ((img.getRGB(x, y) >>> 24) != 0) continue
+                    boolean near = [[1, 0], [-1, 0], [0, 1], [0, -1]].any { d ->
+                        int nx = x + d[0]
+                        int ny = y + d[1]
+                        nx >= 0 && ny >= 0 && nx < img.width && ny < img.height && (img.getRGB(nx, ny) >>> 24) != 0
+                    }
+                    if (near) points << [x, y]
+                }
+            }
+            points.each { p -> put(img, p[0], p[1], rgb) }
+        }
+        def save = { BufferedImage img, File dir, String name ->
+            ImageIO.write(img, 'png', new File(dir, name + '.png'))
+        }
+
+        // ---------- Катаны 32x32 ----------
+        def katana = { String name, int blade, int edge, int spine, int wrap, int guard ->
+            def img = image(32, 32)
+            for (int i = 2; i <= 9; i++) {
+                int color = (i % 2 == 0) ? wrap : 0x1A1A22
+                put(img, i, 31 - i, color)
+                put(img, i + 1, 31 - i, color)
+            }
+            for (int i = 11; i <= 29; i++) {
+                int curve = ((i - 11) * (i - 11)).intdiv(120)
+                int x = i - curve
+                int y = 31 - i - curve
+                put(img, x, y, blade)
+                put(img, x, y - 1, edge)
+                put(img, x + 1, y, spine)
+            }
+            for (int k = -3; k <= 3; k++) {
+                put(img, 10 + k, 21 + k, guard)
+                put(img, 11 + k, 21 + k, guard)
+            }
+            outline(img, 0x0B0B12)
+            save(img, itemDir, name)
+        }
+        katana('water_katana', 0x36A9E8, 0xD6F6FF, 0x1C5FA8, 0x2A6FD6, 0x9FE3F5)
+        katana('flame_katana', 0xF2661F, 0xFFE27A, 0xA3240F, 0xC22A18, 0xF5B82E)
+
+        // ---------- Иконки брони 16x16 ----------
+        def icon = { String name, List<String> rows ->
+            def img = image(16, 16)
+            rows.eachWithIndex { String row, int y ->
+                for (int x = 0; x < row.length(); x++) {
+                    if (row[x] == '#') put(img, x, y + 2, 0x2B2F4A)
+                    if (row[x] == 'o') put(img, x, y + 2, 0xE8E8F0)
+                    if (row[x] == 'r') put(img, x, y + 2, 0xC93A3A)
+                }
+            }
+            outline(img, 0x0B0B12)
+            save(img, itemDir, name)
+        }
+        icon('slayer_helmet', [
+                '................',
+                '.....######.....',
+                '....########....',
+                '...##########...',
+                '...rrrrrrrrrr...',
+                '...###....###...',
+                '...##......##...',
+                '...##......##...'])
+        icon('slayer_chestplate', [
+                '..###......###..',
+                '..####o..o####..',
+                '..#####oo#####..',
+                '..##.##oo##.##..',
+                '.....##oo##.....',
+                '.....######.....',
+                '.....rrrrrr.....',
+                '.....######.....',
+                '.....######.....'])
+        icon('slayer_leggings', [
+                '....oooooooo....',
+                '....########....',
+                '....########....',
+                '....###..###....',
+                '....###..###....',
+                '....###..###....',
+                '....###..###....',
+                '....ooo..ooo....',
+                '....###..###....'])
+        icon('slayer_boots', [
+                '................',
+                '................',
+                '...ooo....ooo...',
+                '...###....###...',
+                '...###....###...',
+                '..####....####..',
+                '.#####....#####.',
+                '.rrrrr....rrrrr.'])
+
+        // ---------- Броня на игроке 64x32 ----------
+        int cloth = 0x252840
+        int dark = 0x1A1C2E
+        int white = 0xE8E8F0
+        int red = 0xC93A3A
+        int gold = 0xE0B84A
+
+        def layer1 = image(64, 32)
+        // шлем
+        rect(layer1, 8, 0, 8, 8, cloth)
+        rect(layer1, 0, 8, 32, 8, cloth)
+        rect(layer1, 0, 10, 32, 1, red)
+        for (int x = 9; x < 15; x++) {
+            for (int y = 11; y < 16; y++) layer1.setRGB(x, y, 0)
+        }
+        // нагрудник
+        rect(layer1, 20, 16, 8, 4, cloth)
+        rect(layer1, 16, 20, 24, 12, cloth)
+        rect(layer1, 23, 20, 2, 9, white)
+        rect(layer1, 16, 29, 24, 1, red)
+        for (int y = 21; y < 29; y += 3) rect(layer1, 22, y, 1, 1, gold)
+        // рукава
+        rect(layer1, 44, 16, 4, 4, cloth)
+        rect(layer1, 40, 20, 16, 9, cloth)
+        rect(layer1, 40, 28, 16, 1, white)
+        // ботинки
+        rect(layer1, 8, 16, 4, 4, dark)
+        rect(layer1, 0, 26, 16, 6, dark)
+        rect(layer1, 0, 26, 16, 1, white)
+        save(layer1, armorDir, 'slayer_layer_1')
+
+        def layer2 = image(64, 32)
+        rect(layer2, 16, 27, 24, 5, cloth)
+        rect(layer2, 16, 27, 24, 2, white)
+        rect(layer2, 4, 16, 4, 4, cloth)
+        rect(layer2, 0, 20, 16, 12, cloth)
+        rect(layer2, 0, 29, 16, 2, white)
+        save(layer2, armorDir, 'slayer_layer_2')
+    }
+}
