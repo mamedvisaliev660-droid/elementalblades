@@ -2,28 +2,32 @@ import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
 
 tasks.register('generateTextures') {
-    def outDir = file("$buildDir/generated-textures/assets/elementalblades/textures")
+    def outDir = file("$buildDir/generated-textures/assets/elementalblades")
     inputs.file(file('textures.gradle'))
     outputs.dir(outDir)
 
     doLast {
         System.setProperty('java.awt.headless', 'true')
-        def itemDir = new File(outDir, 'item')
-        def armorDir = new File(outDir, 'models/armor')
-        itemDir.mkdirs()
-        armorDir.mkdirs()
+        def itemDir = new File(outDir, 'textures/item')
+        def armorDir = new File(outDir, 'textures/models/armor')
+        def modelDir = new File(outDir, 'models/item')
+        [itemDir, armorDir, modelDir].each { it.mkdirs() }
 
-        def argb = { int rgb -> (0xFF000000L | rgb) as int }
         def image = { int w, int h -> new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB) }
         def put = { BufferedImage img, int x, int y, int rgb ->
-            if (x >= 0 && y >= 0 && x < img.width && y < img.height) img.setRGB(x, y, argb(rgb))
-        }
-        def rect = { BufferedImage img, int x, int y, int w, int h, int rgb ->
-            for (int i = x; i < x + w; i++) {
-                for (int j = y; j < y + h; j++) put(img, i, j, rgb)
+            if (x >= 0 && y >= 0 && x < img.width && y < img.height) {
+                img.setRGB(x, y, (0xFF000000L | rgb) as int)
             }
         }
-        def outline = { BufferedImage img, int rgb ->
+        def fill = { BufferedImage img, int x, int y, int w, int h, Closure pattern ->
+            for (int i = x; i < x + w; i++) {
+                for (int j = y; j < y + h; j++) put(img, i, j, pattern(i, j) as int)
+            }
+        }
+        def rect = { BufferedImage img, int x, int y, int w, int h, int rgb ->
+            fill(img, x, y, w, h, { a, b -> rgb })
+        }
+        def outline = { BufferedImage img ->
             def points = []
             for (int x = 0; x < img.width; x++) {
                 for (int y = 0; y < img.height; y++) {
@@ -36,14 +40,17 @@ tasks.register('generateTextures') {
                     if (near) points << [x, y]
                 }
             }
-            points.each { p -> put(img, p[0], p[1], rgb) }
+            points.each { p -> put(img, p[0], p[1], 0x0B0B12) }
         }
-        def save = { BufferedImage img, File dir, String name ->
-            ImageIO.write(img, 'png', new File(dir, name + '.png'))
+        def saveItem = { BufferedImage img, String name, String parent ->
+            outline(img)
+            ImageIO.write(img, 'png', new File(itemDir, name + '.png'))
+            new File(modelDir, name + '.json').text =
+                    """{ "parent": "item/${parent}", "textures": { "layer0": "elementalblades:item/${name}" } }"""
         }
 
-        // ---------- Катаны 32x32 ----------
-        def katana = { String name, int blade, int edge, int spine, int wrap, int guard ->
+        // ---------- Катаны ----------
+        def katana = { String name, int blade, int edge, int spine, int wrap, int guard, boolean wavy ->
             def img = image(32, 32)
             for (int i = 2; i <= 9; i++) {
                 int color = (i % 2 == 0) ? wrap : 0x1A1A22
@@ -52,8 +59,9 @@ tasks.register('generateTextures') {
             }
             for (int i = 11; i <= 29; i++) {
                 int curve = ((i - 11) * (i - 11)).intdiv(120)
-                int x = i - curve
-                int y = 31 - i - curve
+                int wave = wavy ? (int) Math.round(Math.sin(i * 0.8d) * 1.2d) : 0
+                int x = i - curve + wave
+                int y = 31 - i - curve + wave
                 put(img, x, y, blade)
                 put(img, x, y - 1, edge)
                 put(img, x + 1, y, spine)
@@ -62,101 +70,141 @@ tasks.register('generateTextures') {
                 put(img, 10 + k, 21 + k, guard)
                 put(img, 11 + k, 21 + k, guard)
             }
-            outline(img, 0x0B0B12)
-            save(img, itemDir, name)
+            saveItem(img, name, 'handheld')
         }
-        katana('water_katana', 0x36A9E8, 0xD6F6FF, 0x1C5FA8, 0x2A6FD6, 0x9FE3F5)
-        katana('flame_katana', 0xF2661F, 0xFFE27A, 0xA3240F, 0xC22A18, 0xF5B82E)
+        katana('water_katana', 0x36A9E8, 0xD6F6FF, 0x1C5FA8, 0x2A6FD6, 0x9FE3F5, false)
+        katana('flame_katana', 0xF2661F, 0xFFE27A, 0xA3240F, 0xC22A18, 0xF5B82E, false)
+        katana('tanjiro_katana', 0x1B1B22, 0x6A6A78, 0x101014, 0x2A2A30, 0xD8252B, false)
+        katana('love_katana', 0xFF6FB5, 0xFFD6EA, 0xD93D8F, 0xF4F4F4, 0x8ACB5A, true)
 
-        // ---------- Иконки брони 16x16 ----------
-        def icon = { String name, List<String> rows ->
-            def img = image(16, 16)
-            rows.eachWithIndex { String row, int y ->
-                for (int x = 0; x < row.length(); x++) {
-                    if (row[x] == '#') put(img, x, y + 2, 0x2B2F4A)
-                    if (row[x] == 'o') put(img, x, y + 2, 0xE8E8F0)
-                    if (row[x] == 'r') put(img, x, y + 2, 0xC93A3A)
+        // ---------- Бива и магия крови ----------
+        def biwa = image(16, 16)
+        [
+                '............nn..',
+                '...........nnn..',
+                '..........nn....',
+                '.........nn.....',
+                '....bbbbnn......',
+                '...bbbbsbb......',
+                '..bbbbsbbb......',
+                '..bbhsbhbb......',
+                '..bbsbbbbb......',
+                '..bsbbbbb.......',
+                '...bbbbb........'
+        ].eachWithIndex { String row, int y ->
+            for (int x = 0; x < row.length(); x++) {
+                if (row[x] == 'b') put(biwa, x, y + 2, 0x8A4B25)
+                if (row[x] == 'n') put(biwa, x, y + 2, 0x3A2016)
+                if (row[x] == 's') put(biwa, x, y + 2, 0xF1E3B0)
+                if (row[x] == 'h') put(biwa, x, y + 2, 0x1A0D08)
+            }
+        }
+        saveItem(biwa, 'demon_biwa', 'handheld')
+
+        def orb = image(16, 16)
+        for (int x = 0; x < 16; x++) {
+            for (int y = 0; y < 16; y++) {
+                double d = Math.hypot(x - 7.5d, y - 7.5d)
+                if (d < 6.0d) put(orb, x, y, d < 2.5d ? 0xFF4A55 : (d < 4.5d ? 0xB3121F : 0x5A0810))
+            }
+        }
+        [[5, 4], [6, 4], [4, 5]].each { put(orb, it[0], it[1], 0xFFC0C0) }
+        saveItem(orb, 'blood_demon_art', 'generated')
+
+        // ---------- Броня ----------
+        def plain = { int rgb -> return { x, y -> rgb } }
+        def checker = { x, y -> ((x.intdiv(2) + y.intdiv(2)) % 2 == 0) ? 0x2E9E6B : 0x17221D }
+        def triangles = { x, y ->
+            int cx = x % 4
+            int cy = y % 4
+            ((cy == 1 && cx == 1) || (cy == 2 && cx < 3)) ? 0xFFF3C4 : 0xF5A623
+        }
+        def kimono = { x, y -> ((x + y) % 4 == 0 || (x - y + 64) % 6 == 0) ? 0xFFC9DA : 0xEE85AA }
+
+        def icons = [
+                helmet    : ['................', '.....######.....', '....########....', '...##########...',
+                             '...rrrrrrrrrr...', '...###....###...', '...##......##...', '...##......##...'],
+                chestplate: ['..###......###..', '..####o..o####..', '..#####oo#####..', '..##.##oo##.##..',
+                             '.....##oo##.....', '.....######.....', '.....rrrrrr.....', '.....######.....',
+                             '.....######.....'],
+                leggings  : ['....oooooooo....', '....########....', '....########....', '....###..###....',
+                             '....###..###....', '....###..###....', '....###..###....', '....ooo..ooo....',
+                             '....###..###....'],
+                boots     : ['................', '................', '...ooo....ooo...', '...###....###...',
+                             '...###....###...', '..####....####..', '.#####....#####.', '.rrrrr....rrrrr.']
+        ]
+
+        def set = { String name, Closure cloth, int hair, int tips, int inner, int trim, int accent, int legs ->
+            icons.each { piece, rows ->
+                def img = image(16, 16)
+                rows.eachWithIndex { String row, int y ->
+                    for (int x = 0; x < row.length(); x++) {
+                        if (row[x] == '#') put(img, x, y + 2, (piece == 'helmet' ? hair : cloth(x, y)) as int)
+                        if (row[x] == 'o') put(img, x, y + 2, trim)
+                        if (row[x] == 'r') put(img, x, y + 2, accent)
+                    }
+                }
+                saveItem(img, "${name}_${piece}", 'generated')
+            }
+
+            def l1 = image(64, 32)
+            if (name == 'slayer') {
+                rect(l1, 8, 0, 8, 8, hair)
+                rect(l1, 0, 8, 32, 8, hair)
+                rect(l1, 0, 10, 32, 1, accent)
+                for (int x = 9; x < 15; x++) {
+                    for (int y = 11; y < 16; y++) l1.setRGB(x, y, 0)
+                }
+            } else {
+                // волосы
+                rect(l1, 8, 0, 8, 8, hair)
+                rect(l1, 0, 8, 8, 4, hair)
+                rect(l1, 16, 8, 16, 4, hair)
+                rect(l1, 24, 12, 8, 4, hair)
+                rect(l1, 8, 8, 8, 2, hair)
+                rect(l1, 24, 14, 8, 2, tips)
+                rect(l1, 8, 10, 1, 3, tips)
+                rect(l1, 15, 10, 1, 3, tips)
+            }
+            if (name == 'tanjiro') {
+                [3, 19].each { int x ->
+                    rect(l1, x, 12, 2, 4, 0xF4F4F4)
+                    rect(l1, x, 13, 2, 1, 0xD8252B)
                 }
             }
-            outline(img, 0x0B0B12)
-            save(img, itemDir, name)
+            if (name == 'nezuko') {
+                rect(l1, 7, 13, 10, 2, 0x6FAE45)
+                rect(l1, 10, 13, 1, 2, 0x3F7A2A)
+                rect(l1, 13, 13, 1, 2, 0x3F7A2A)
+            }
+            // хаори, рукава, ботинки
+            fill(l1, 20, 16, 8, 4, cloth)
+            fill(l1, 16, 20, 24, 12, cloth)
+            rect(l1, 22, 20, 4, 12, inner)
+            rect(l1, 23, 20, 2, 4, trim)
+            rect(l1, 16, 29, 24, 1, accent)
+            fill(l1, 44, 16, 4, 4, cloth)
+            fill(l1, 40, 20, 16, 9, cloth)
+            rect(l1, 40, 28, 16, 1, trim)
+            rect(l1, 8, 16, 4, 4, 0x1A1C2E)
+            rect(l1, 0, 26, 16, 6, 0x1A1C2E)
+            rect(l1, 0, 26, 16, 1, trim)
+            ImageIO.write(l1, 'png', new File(armorDir, name + '_layer_1.png'))
+
+            def l2 = image(64, 32)
+            rect(l2, 16, 27, 24, 5, legs)
+            rect(l2, 16, 27, 24, 2, accent)
+            rect(l2, 4, 16, 4, 4, legs)
+            rect(l2, 0, 20, 16, 12, legs)
+            rect(l2, 0, 29, 16, 2, trim)
+            ImageIO.write(l2, 'png', new File(armorDir, name + '_layer_2.png'))
         }
-        icon('slayer_helmet', [
-                '................',
-                '.....######.....',
-                '....########....',
-                '...##########...',
-                '...rrrrrrrrrr...',
-                '...###....###...',
-                '...##......##...',
-                '...##......##...'])
-        icon('slayer_chestplate', [
-                '..###......###..',
-                '..####o..o####..',
-                '..#####oo#####..',
-                '..##.##oo##.##..',
-                '.....##oo##.....',
-                '.....######.....',
-                '.....rrrrrr.....',
-                '.....######.....',
-                '.....######.....'])
-        icon('slayer_leggings', [
-                '....oooooooo....',
-                '....########....',
-                '....########....',
-                '....###..###....',
-                '....###..###....',
-                '....###..###....',
-                '....###..###....',
-                '....ooo..ooo....',
-                '....###..###....'])
-        icon('slayer_boots', [
-                '................',
-                '................',
-                '...ooo....ooo...',
-                '...###....###...',
-                '...###....###...',
-                '..####....####..',
-                '.#####....#####.',
-                '.rrrrr....rrrrr.'])
 
-        // ---------- Броня на игроке 64x32 ----------
-        int cloth = 0x252840
-        int dark = 0x1A1C2E
-        int white = 0xE8E8F0
-        int red = 0xC93A3A
-        int gold = 0xE0B84A
-
-        def layer1 = image(64, 32)
-        // шлем
-        rect(layer1, 8, 0, 8, 8, cloth)
-        rect(layer1, 0, 8, 32, 8, cloth)
-        rect(layer1, 0, 10, 32, 1, red)
-        for (int x = 9; x < 15; x++) {
-            for (int y = 11; y < 16; y++) layer1.setRGB(x, y, 0)
-        }
-        // нагрудник
-        rect(layer1, 20, 16, 8, 4, cloth)
-        rect(layer1, 16, 20, 24, 12, cloth)
-        rect(layer1, 23, 20, 2, 9, white)
-        rect(layer1, 16, 29, 24, 1, red)
-        for (int y = 21; y < 29; y += 3) rect(layer1, 22, y, 1, 1, gold)
-        // рукава
-        rect(layer1, 44, 16, 4, 4, cloth)
-        rect(layer1, 40, 20, 16, 9, cloth)
-        rect(layer1, 40, 28, 16, 1, white)
-        // ботинки
-        rect(layer1, 8, 16, 4, 4, dark)
-        rect(layer1, 0, 26, 16, 6, dark)
-        rect(layer1, 0, 26, 16, 1, white)
-        save(layer1, armorDir, 'slayer_layer_1')
-
-        def layer2 = image(64, 32)
-        rect(layer2, 16, 27, 24, 5, cloth)
-        rect(layer2, 16, 27, 24, 2, white)
-        rect(layer2, 4, 16, 4, 4, cloth)
-        rect(layer2, 0, 20, 16, 12, cloth)
-        rect(layer2, 0, 29, 16, 2, white)
-        save(layer2, armorDir, 'slayer_layer_2')
+        // имя, ткань, волосы, кончики, под хаори, отделка, пояс, штаны
+        set('slayer', plain(0x252840), 0x252840, 0x252840, 0x252840, 0xE8E8F0, 0xC93A3A, 0x252840)
+        set('tanjiro', checker, 0x5A1E1A, 0x8A2A22, 0x1A1C2E, 0xF4F4F4, 0xF4F4F4, 0x1A1C2E)
+        set('zenitsu', triangles, 0xF7D03C, 0xF28C28, 0x1A1C2E, 0xF4F4F4, 0xF4F4F4, 0x2A2420)
+        set('nezuko', kimono, 0x1C1416, 0xE8702A, 0xF7B8CC, 0xF4F4F4, 0xD8452B, 0x4A2430)
+        set('mitsuri', plain(0xF4F4F4), 0xFF7FB0, 0x8ACB5A, 0x1A1C2E, 0x8ACB5A, 0xE86A9A, 0x1A1C2E)
     }
 }
