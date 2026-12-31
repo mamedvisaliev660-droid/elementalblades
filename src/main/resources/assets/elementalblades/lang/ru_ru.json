@@ -1,0 +1,12 @@
+{
+  "itemGroup.elementalblades": "Elemental Blades",
+  "item.elementalblades.water_katana": "Катана Воды",
+  "item.elementalblades.water_katana.desc": "ПКМ: рывок и водоворот",
+  "item.elementalblades.flame_katana": "Катана Пламени",
+  "item.elementalblades.flame_katana.desc": "ПКМ: огненный полумесяц",
+  "item.elementalblades.slayer_helmet": "Шлем Истребителя",
+  "item.elementalblades.slayer_chestplate": "Нагрудник Истребителя",
+  "item.elementalblades.slayer_leggings": "Поножи Истребителя",
+  "item.elementalblades.slayer_boots": "Ботинки Истребителя",
+  "tooltip.elementalblades.slayer_set": "Полный комплект: Скорость I и Прыгучесть I"
+}
