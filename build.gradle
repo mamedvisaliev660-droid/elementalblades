@@ -1,0 +1,63 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '5.1.+'
+}
+
+group = 'com.elementalblades'
+version = mod_version
+archivesBaseName = 'elementalblades-1.16.5'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+
+minecraft {
+    mappings channel: 'official', version: '1.16.5'
+
+    runs {
+        client {
+            workingDirectory project.file('run')
+            mods {
+                elementalblades { source sourceSets.main }
+            }
+        }
+        server {
+            workingDirectory project.file('run')
+            mods {
+                elementalblades { source sourceSets.main }
+            }
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+}
+
+apply from: 'textures.gradle'
+
+processResources {
+    dependsOn 'generateTextures'
+    // Свои PNG из src/main/resources имеют приоритет над сгенерированными
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from("$buildDir/generated-textures")
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    manifest {
+        attributes([
+                "Specification-Title"   : "elementalblades",
+                "Specification-Version" : "1",
+                "Implementation-Title"  : project.name,
+                "Implementation-Version": project.version
+        ])
+    }
+}
+
+jar.finalizedBy('reobfJar')
