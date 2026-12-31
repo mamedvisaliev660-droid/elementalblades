@@ -1,0 +1,32 @@
+modLoader="javafml"
+loaderVersion="[36,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="elementalblades"
+version="${file.jarVersion}"
+displayName="Elemental Blades"
+authors="Создатель Elemental Blades"
+description='''
+§b§lElemental Blades§r: клинки, в которых живут стихии.
+
+§9Катана Воды§r несёт тебя вперёд потоком и закручивает врагов в водовороте.
+§6Катана Пламени§r рассекает воздух огненным полумесяцем.
+§8Костюм Истребителя§r делает тебя быстрее и прыгучее.
+
+Стань мастером дыхания стихий!
+'''
+
+[[dependencies.elementalblades]]
+    modId="forge"
+    mandatory=true
+    versionRange="[36,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.elementalblades]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.16.5,1.17)"
+    ordering="NONE"
+    side="BOTH"
