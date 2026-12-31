@@ -4,16 +4,13 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="elementalblades"
-version="2.0.0"
+version="3.0.0"
 displayName="Elemental Blades"
 authors="BEKTI"
 description='''
-§b§lElemental Blades 2.0§r: клинки, стихии и демоны.
+§b§lElemental Blades 3.0§r: истребители против демонов.
 
-§9Вода§r, §6Пламя§r, §cСолнце§r и §dЛюбовь§r в четырёх клинках.
-§5Бива Демона§r и §4Магия Крови§r.
-Костюмы героев с особыми силами.
-
+Клинки, костюмы и 14 персонажей.
 Автор: §eBEKTI§r
 '''
 

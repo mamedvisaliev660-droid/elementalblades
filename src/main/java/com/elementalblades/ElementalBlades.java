@@ -1,5 +1,6 @@
 package com.elementalblades;
 
+import com.elementalblades.registry.ModCharacters;
 import com.elementalblades.registry.ModItems;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -11,7 +12,10 @@ public class ElementalBlades {
     public static final String MOD_ID = "elementalblades";
 
     public ElementalBlades() {
-        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
-        ModItems.ITEMS.register(modBus);
+        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        ModItems.ITEMS.register(bus);
+        ModCharacters.ENTITIES.register(bus);
+        ModCharacters.ITEMS.register(bus);
+        bus.addListener(ModCharacters::createAttributes);
     }
 }
