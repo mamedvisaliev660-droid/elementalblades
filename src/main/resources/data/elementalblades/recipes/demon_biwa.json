@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " PT",
+    "PST",
+    "PP "
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:oak_planks"
+    },
+    "T": {
+      "item": "minecraft:string"
+    },
+    "S": {
+      "item": "elementalblades:scarlet_ingot"
+    }
+  },
+  "result": {
+    "item": "elementalblades:demon_biwa"
+  }
+}

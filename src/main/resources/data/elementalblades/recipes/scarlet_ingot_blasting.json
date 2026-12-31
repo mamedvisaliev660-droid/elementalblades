@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "elementalblades:scarlet_ore"
+  },
+  "result": "elementalblades:scarlet_ingot",
+  "experience": 1.0,
+  "cookingtime": 100
+}

@@ -8,7 +8,7 @@ if not os.path.exists(BASE + 'entity/CharacterEntity.java'):
     subprocess.check_call([sys.executable, 'update_v3.py'])
 
 def write(path, text):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
     with open(path, 'w', encoding='utf-8') as f:
         f.write(text)
 
@@ -503,7 +503,7 @@ def png(path, pixel):
     raw = b''.join(b'\x00' + b''.join(bytes(pixel(x, y)) for x in range(16)) for y in range(16))
     def chunk(t, d):
         return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
     with open(path, 'wb') as f:
         f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 16, 16, 8, 6, 0, 0, 0))
                 + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b''))

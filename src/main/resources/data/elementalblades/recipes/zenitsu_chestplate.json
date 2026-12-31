@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "W W",
+    "WSW",
+    "WWW"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:yellow_wool"
+    },
+    "S": {
+      "item": "elementalblades:scarlet_ingot"
+    }
+  },
+  "result": {
+    "item": "elementalblades:zenitsu_chestplate"
+  }
+}

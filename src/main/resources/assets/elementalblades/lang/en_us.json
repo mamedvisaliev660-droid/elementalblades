@@ -80,5 +80,8 @@
   "item.elementalblades.zenitsu_blade": "Zenitsu's Blade",
   "item.elementalblades.inosuke_blade": "Inosuke's Jagged Blade",
   "item.elementalblades.shinobu_blade": "Shinobu's Stinger",
-  "item.elementalblades.kokushibo_blade": "Kokushibo's Blade"
+  "item.elementalblades.kokushibo_blade": "Kokushibo's Blade",
+  "block.elementalblades.scarlet_ore": "Scarlet Ore",
+  "item.elementalblades.scarlet_ingot": "Scarlet Ingot",
+  "item.elementalblades.katana_hilt": "Katana Hilt"
 }

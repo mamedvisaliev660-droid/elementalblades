@@ -80,5 +80,8 @@
   "item.elementalblades.zenitsu_blade": "Клинок Зеницу",
   "item.elementalblades.inosuke_blade": "Зазубренный клинок Иноске",
   "item.elementalblades.shinobu_blade": "Жало Шинобу",
-  "item.elementalblades.kokushibo_blade": "Клинок Кокушибо"
+  "item.elementalblades.kokushibo_blade": "Клинок Кокушибо",
+  "block.elementalblades.scarlet_ore": "Алая руда",
+  "item.elementalblades.scarlet_ingot": "Алый слиток",
+  "item.elementalblades.katana_hilt": "Ручка катаны"
 }

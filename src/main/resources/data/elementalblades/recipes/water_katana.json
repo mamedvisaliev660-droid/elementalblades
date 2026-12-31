@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "X",
+    "S",
+    "H"
+  ],
+  "key": {
+    "X": {
+      "item": "minecraft:lapis_lazuli"
+    },
+    "S": {
+      "item": "elementalblades:scarlet_ingot"
+    },
+    "H": {
+      "item": "elementalblades:katana_hilt"
+    }
+  },
+  "result": {
+    "item": "elementalblades:water_katana"
+  }
+}
