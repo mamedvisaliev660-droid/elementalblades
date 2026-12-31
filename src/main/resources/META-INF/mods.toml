@@ -4,17 +4,17 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="elementalblades"
-version="${file.jarVersion}"
+version="2.0.0"
 displayName="Elemental Blades"
-authors="Создатель Elemental Blades"
+authors="BEKTI"
 description='''
-§b§lElemental Blades§r: клинки, в которых живут стихии.
+§b§lElemental Blades 2.0§r: клинки, стихии и демоны.
 
-§9Катана Воды§r несёт тебя вперёд потоком и закручивает врагов в водовороте.
-§6Катана Пламени§r рассекает воздух огненным полумесяцем.
-§8Костюм Истребителя§r делает тебя быстрее и прыгучее.
+§9Вода§r, §6Пламя§r, §cСолнце§r и §dЛюбовь§r в четырёх клинках.
+§5Бива Демона§r и §4Магия Крови§r.
+Костюмы героев с особыми силами.
 
-Стань мастером дыхания стихий!
+Автор: §eBEKTI§r
 '''
 
 [[dependencies.elementalblades]]
